@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <title>Gestion du Stock - APC Zighoud Youcef</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            nunito: ['Nunito', 'sans-serif'],
+            poppins: ['Poppins', 'sans-serif'],
+          },
+        }
+      }
+    }
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;900&family=Poppins:wght@300;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+
+</head>
+<body class="min-h-screen bg-gradient-to-br from-blue-50 to-emerald-100 dark:from-zinc-900 dark:to-slate-900 font-nunito text-gray-900 dark:text-gray-100">
+
+  <!-- Navbar -->
+  <nav class="flex items-center justify-between shadow-md px-8 py-4 bg-blue-900/95 dark:bg-zinc-900 rounded-b-2xl mb-10">
+    <h5 class="text-xl font-bold tracking-wide text-emerald-400 flex items-center gap-2">
+      <i class="fa-solid fa-boxes-stacked"></i>
+      Gestion du Stock
+    </h5>
+    <div class="flex gap-3">
+      <a href="/materiel?nom=<%= nom %>&role=<%= role %>"
+         class="bg-blue-600 hover:bg-blue-700 text-white transition px-4 py-2 rounded-lg font-semibold flex items-center gap-2 shadow">
+        <i class="fa-solid fa-house"></i> Accueil
+      </a>
+      <a href="/" class="bg-red-500 hover:bg-red-700 text-white transition px-4 py-2 rounded-lg font-semibold flex items-center gap-2 shadow">
+        <i class="fa-solid fa-right-from-bracket"></i> Déconnexion
+      </a>
+    </div>
+  </nav>
+
+  <!-- Glass Card -->
+  <div class="max-w-4xl mx-auto bg-white/80 dark:bg-zinc-800/70 rounded-2xl shadow-xl backdrop-blur-lg p-8">
+    <h4 class="text-center mb-6 font-bold text-2xl text-blue-700 dark:text-blue-300 flex items-center justify-center gap-2">
+      <i class="fa-solid fa-warehouse"></i> Stock Matériel
+    </h4>
+    <div class="flex justify-end mb-4">
+      <button id="exportPDF" class="bg-yellow-400 hover:bg-yellow-500 text-black font-bold px-4 py-2 rounded-full shadow transition flex items-center gap-2">
+  <i class="fa-solid fa-file-pdf"></i> Exporter en PDF
+</button>
+    </div>
+
+    <div class="overflow-x-auto rounded-xl border">
+      <table class="min-w-full table-auto shadow bg-white/70 dark:bg-zinc-900 rounded-xl overflow-hidden">
+        <thead>
+          <tr class="bg-blue-600 dark:bg-blue-800 text-white">
+            <th class="px-6 py-3 text-base font-bold uppercase tracking-wider">Désignation</th>
+            <th class="px-6 py-3 text-base font-bold uppercase tracking-wider">Quantité</th>
+            <th class="px-6 py-3 text-base font-bold uppercase tracking-wider">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% materiels.forEach(m => { %>
+            <tr data-id="<%= m._id %>" class="hover:bg-blue-100 dark:hover:bg-emerald-900/30 transition border-b dark:border-zinc-800">
+              <td contenteditable="true" class="px-6 py-3"><%= m.designation %></td>
+              <td contenteditable="true" class="px-6 py-3"><%= m.qte %></td>
+              <td class="px-6 py-3 flex justify-center gap-2">
+                <button class="bg-yellow-400 hover:bg-yellow-600 text-black font-bold px-4 py-2 rounded-full shadow editBtn transition flex items-center gap-1">
+  Modification
+</button>
+
+                <button class="bg-red-500 hover:bg-red-700 text-white px-4 py-2 font-bold rounded-full shadow deleteBtn transition flex items-center gap-1">
+                  <i class="fa-solid fa-trash"></i>
+                </button>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+    <hr class="my-8 border-blue-200 dark:border-zinc-700">
+
+    <h5 class="mb-4 text-lg font-bold text-blue-700 dark:text-emerald-300 flex items-center gap-2">
+      <i class="fa-solid fa-plus"></i> Ajouter un matériel
+    </h5>
+    <form id="addForm" class="flex flex-col md:flex-row md:gap-3 gap-2 items-center justify-center">
+<input class="p-3 rounded-xl border border-blue-300 focus:ring-2 focus:ring-blue-500 w-full md:w-2/5 text-black" 
+       name="designation" placeholder="Désignation" required id="designationInput">
+      <input class="p-3 rounded-xl border border-blue-300 focus:ring-2 focus:ring-blue-500 w-full md:w-1/4 text-black" type="number" min="0" name="qte" placeholder="Quantité" required>
+      <button class="bg-emerald-500 hover:bg-emerald-700 text-white font-bold p-3 rounded-xl shadow transition flex items-center gap-1 w-full md:w-auto justify-center">
+        <i class="fa-solid fa-plus"></i> Ajouter
+      </button>
+    </form>
+  </div>
+
+  <footer class="text-center py-6 text-zinc-400 text-sm mt-10">
+    © 2025 — Gestion du Stock | A.P.C Zighoud Youcef
+  </footer>
+
+  <script>
+    // ➕ AJOUT
+    document.getElementById('addForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const data = Object.fromEntries(new FormData(e.target).entries());
+      const res = await fetch('/stock/add', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+      if(res.ok) location.reload();
+    });
+    // 💾 MODIF
+    document.querySelectorAll('.editBtn').forEach(btn => {
+      btn.addEventListener('click', async e => {
+        const tr = e.target.closest('tr');
+        const id = tr.dataset.id;
+        const cells = tr.querySelectorAll('td');
+        const data = { designation: cells[0].innerText, qte: cells[1].innerText };
+        const res = await fetch(`/stock/edit/${id}`, {
+          method:'POST',
+          headers:{'Content-Type':'application/json'},
+          body: JSON.stringify(data)
+        });
+        if(res.ok) alert("✅ Stock modifié avec succès");
+      });
+    });
+    // 🗑 SUPP
+    document.querySelectorAll('.deleteBtn').forEach(btn => {
+      btn.addEventListener('click', async e => {
+        if(!confirm('Supprimer ce matériel ?')) return;
+        const tr = e.target.closest('tr');
+        const id = tr.dataset.id;
+        const res = await fetch(`/stock/delete/${id}`, { method:'DELETE' });
+        if(res.ok) tr.remove();
+      });
+    });
+   
+
+ </script>
+ <script>
+   // 📄 EXPORT PDF
+    
+ document.getElementById("exportPDF").addEventListener("click", () => {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation: "landscape", unit: "pt", format: "a4" });
+
+  // Titre du PDF
+  doc.setFontSize(18);
+  doc.setTextColor(36, 153, 255);
+  doc.text("Stock Matériel — APC Zighoud Youcef", 40, 50);
+
+  // Sous-titre avec la date
+  const today = new Date().toLocaleDateString('fr-DZ');
+  doc.setFontSize(10);
+  doc.setTextColor(80, 80, 80);
+  doc.text(`Exporté le ${today}`, 40, 70);
+
+  // Préparer les lignes du tableau
+  const rows = [];
+  document.querySelectorAll("table tbody tr").forEach(tr => {
+    const tds = tr.querySelectorAll("td");
+    rows.push([
+      tds[0].innerText.trim(), // Désignation
+      tds[1].innerText.trim(), // Quantité
+    ]);
+  });
+
+  // Table automatique
+  doc.autoTable({
+    startY: 90,
+    head: [["Désignation", "Quantité"]],
+    body: rows,
+    theme: "grid",
+    styles: { halign: "center", valign: "middle", fontSize: 11 },
+    headStyles: { fillColor: [36, 153, 255], textColor: 255, fontStyle: "bold" },
+    alternateRowStyles: { fillColor: [245, 245, 245] },
+    tableLineColor: [59, 130, 246],
+    tableLineWidth: 0.5,
+  });
+
+  doc.save("Stock_APC_Zighoud_Youcef.pdf");
+});
+ </script>
+
+ <script>
+ document.getElementById('designationInput').addEventListener('change', async e => {
+  const value = e.target.value.trim();
+  if (!value) return;
+  
+  // Appel API pour vérifier existence
+  const res = await fetch(`/stock/check?designation=${encodeURIComponent(value)}`);
+  if (res.ok) {
+    const json = await res.json();
+    if (json.exists) {
+      alert("⚠️ Cette désignation existe déjà dans le stock.");
+      e.target.value = "";           // facultatif : effacer la saisie
+      e.target.focus();              // repositionner le curseur
+    }
+  } else {
+    console.error("Erreur lors de la vérification");
+  }
+});
+</script>
+</body>
+</html>
